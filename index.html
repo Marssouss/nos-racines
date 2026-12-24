@@ -179,6 +179,10 @@ input::placeholder {
   background: #f4f9f5;
   border-color: #9cc4a6;
 }
+.cle_.non [name='cle'] {
+  border-color: #a5344f;
+  background: #fbf1f3;
+}
 .cle_.ok .ok_ {
   display: block;
 }
@@ -431,7 +435,7 @@ svg.a {
 <div id="bas"><div id="att" role="status"><span>L'arbre s'ouvre</span><i><b></b></i></div>
 <form class="carte" id="f_ma" novalidate><h2 id="ma_t">Entrez dans l'arbre</h2><p class="s" id="ma_s">Indiquez votre adresse mail. Si vous êtes déjà venu, un code suffit.</p><label>Votre adresse mail<input name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" enterkeyhint="next"></label><p class="e" role="alert"></p><button class="b">Continuer</button></form>
 <form class="carte" id="f_id" novalidate><ol class="pas_"><li class="f">Adresse</li><li class="c">Vous</li><li>Code</li></ol><h2>Votre première visite</h2><p class="s" id="id_s"></p>
-<div class="g"><label class="l cle_">Clé de la famille <small>dans le mail de Martial</small><input name="cle" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="XXXX-XXXX-XXXX"><span class="ok_">Clé reçue</span></label><label>Prénom<input name="prenom" autocomplete="given-name" maxlength="60"></label><label>Nom <small>usage ou naissance</small><input name="nom" autocomplete="family-name" maxlength="60"></label><label class="l">Date de naissance<input name="naissance" inputmode="numeric" placeholder="JJ/MM/AAAA" autocomplete="bday" maxlength="10"></label></div>
+<div class="g"><label class="l cle_">Clé de la famille <small>dans le mail de Martial</small><input name="cle" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="XXXX-XXXX-XXXX"><span class="ok_">Complète</span></label><label>Prénom<input name="prenom" autocomplete="given-name" maxlength="60"></label><label>Nom <small>usage ou naissance</small><input name="nom" autocomplete="family-name" maxlength="60"></label><label class="l">Date de naissance<input name="naissance" inputmode="numeric" placeholder="JJ/MM/AAAA" autocomplete="bday" maxlength="10"></label></div>
 <p class="e" role="alert"></p><button class="b">Recevoir mon code</button><div class="kk"><button type="button" class="k" data-v="f_ma">Changer d'adresse</button><button type="button" class="k" id="dem" hidden>Demander l'accès à Martial</button></div></form>
 <form class="carte" id="f_co" novalidate><h2>Votre code</h2><p class="s" id="co_t"></p><label class="six">Code à 6 chiffres<input id="c6" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7"><span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></label><p class="e" role="alert"></p><button class="b">Entrer</button>
 <details class="rien"><summary>Je n'ai rien reçu</summary><ul><li>Regardez dans les <b>indésirables</b> : le mail s'appelle « Nos racines ».</li><li>Déjà connecté sur un autre appareil ? Ouvrez-y <b>Mon espace</b>, puis <b>Connecter un autre appareil</b>, et recopiez ici le code affiché.</li><li>Sinon, demandez à Martial un <b>lien d'accès direct</b> : il s'ouvre sans mail.</li></ul><div class="kk"><button type="button" class="k" id="rev">Renvoyer un code</button><button type="button" class="k" data-v="f_ma">Changer d'adresse</button></div></details></form>
@@ -749,6 +753,10 @@ svg.a {
       attendre(await refaire());
     } catch (e) {
       if (e.c == 'inconnu' && !ancien) $('#dem').hidden = false;
+      if (e.c == 'cle') {
+        $('.cle_').classList.replace('ok', 'non');
+        champCle.select();
+      }
       throw e;
     }
   });
@@ -763,7 +771,10 @@ svg.a {
     e.target.disabled = false;
   };
   const champCle = $('#f_id [name=cle]'),
-    montrerCle = () => $('.cle_').classList.toggle('ok', nue(champCle.value).length == 12);
+    montrerCle = () => {
+      $('.cle_').classList.remove('non');
+      $('.cle_').classList.toggle('ok', nue(champCle.value).length == 12);
+    };
   champCle.oninput = () => {
     if (champCle.selectionStart == champCle.value.length) champCle.value = belle(champCle.value);
     montrerCle();
