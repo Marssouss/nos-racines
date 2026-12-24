@@ -819,6 +819,8 @@ svg.a {
   try {
     suite = decodeURIComponent(location.hash.slice(1));
   } catch (_) {}
+  /* lien du mail collé dans une page déjà ouverte */
+  addEventListener('hashchange', () => location.hash.startsWith('#cle-') && location.reload());
   /* le lien du mail contient la clé : elle est remplie d'avance */
   if (suite.startsWith('cle-')) {
     cle = nue(suite.slice(4));
