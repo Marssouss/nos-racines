@@ -411,11 +411,34 @@ svg.a {
     gap: 6px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation: none !important;
-    transition: none !important;
-  }
+[data-calme='1'] *,
+[data-calme='1'] *::before,
+[data-calme='1'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.une_ {
+  margin: -6px 0 14px;
+  font-size: 14.5px;
+  color: #8a5a10;
+  font-weight: 600;
+}
+.carte [hidden] {
+  display: none !important;
+}
+#ch_p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#ch_p b {
+  flex: 1 0 100%;
+  margin-top: 14px;
+}
+#ch_p .b {
+  width: auto;
+  flex: 1;
+  margin: 0;
 }
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -433,11 +456,11 @@ svg.a {
 <p class="marque"><svg viewBox="-60 -112 120 118" aria-hidden="true"><g fill="none" stroke="#B9A27A" stroke-width="7" stroke-linecap="round"><path d="M0 2V-52M0 -10C-4 -26 -16 -30 -24 -36M0 -10C4 -26 16 -30 24 -36"/></g><use href="#l13" transform="translate(0 -46) scale(.62)" fill="#E4B454"/><use href="#l8" transform="translate(-22 -34) rotate(-58) scale(.5)" fill="#8ABB69"/><use href="#l14" transform="translate(22 -34) rotate(58) scale(.5)" fill="#EB8D65"/></svg>Réservé à la famille</p>
 <h1>Nos racines</h1>
 <div id="bas"><div id="att" role="status"><span>L'arbre s'ouvre</span><i><b></b></i></div>
-<form class="carte" id="f_ma" novalidate><h2 id="ma_t">Entrez dans l'arbre</h2><p class="s" id="ma_s">Indiquez votre adresse mail. Si vous êtes déjà venu, un code suffit.</p><label>Votre adresse mail<input name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" enterkeyhint="next"></label><p class="e" role="alert"></p><button class="b">Continuer</button></form>
+<form class="carte" id="f_ma" novalidate><h2 id="ma_t">Entrez dans l'arbre</h2><p class="s" id="ma_s">Indiquez votre adresse mail. Un appareil déjà utilisé entre sans code.</p><label>Votre adresse mail<input name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" enterkeyhint="next"></label><p class="e" role="alert"></p><button class="b">Continuer</button></form>
 <form class="carte" id="f_id" novalidate><ol class="pas_"><li class="f">Adresse</li><li class="c">Vous</li><li>Code</li></ol><h2>Votre première visite</h2><p class="s" id="id_s"></p>
-<div class="g"><label class="l cle_">Clé de la famille <small>dans le mail de Martial</small><input name="cle" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="XXXX-XXXX-XXXX"><span class="ok_">Complète</span></label><label>Prénom<input name="prenom" autocomplete="given-name" maxlength="60"></label><label>Nom <small>usage ou naissance</small><input name="nom" autocomplete="family-name" maxlength="60"></label><label class="l">Date de naissance<input name="naissance" inputmode="numeric" placeholder="JJ/MM/AAAA" autocomplete="bday" maxlength="10"></label></div>
-<p class="e" role="alert"></p><button class="b">Recevoir mon code</button><div class="kk"><button type="button" class="k" data-v="f_ma">Changer d'adresse</button><button type="button" class="k" id="dem" hidden>Demander l'accès à Martial</button></div></form>
-<form class="carte" id="f_co" novalidate><h2>Votre code</h2><p class="s" id="co_t"></p><label class="six">Code à 6 chiffres<input id="c6" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7"><span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></label><p class="e" role="alert"></p><button class="b">Entrer</button>
+<div class="g"><label class="l cle_">Clé de la famille <small>dans le mail de Martial</small><input name="cle" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="XXXX-XXXX-XXXX"><span class="ok_">Complète</span></label><label>Nom de famille<input name="nom" placeholder="usage ou naissance" autocomplete="family-name" autocapitalize="words" maxlength="60"></label><label>Date de naissance<input name="naissance" inputmode="numeric" placeholder="JJ/MM/AAAA" autocomplete="bday" maxlength="10"></label><label class="l pre_" hidden>Prénom<input name="prenom" autocomplete="given-name" autocapitalize="words" maxlength="60"></label></div>
+<div id="ch_p"></div><p class="e" role="alert"></p><button class="b">Recevoir mon code</button><div class="kk"><button type="button" class="k" data-v="f_ma">Changer d'adresse</button><button type="button" class="k" id="dem" hidden>Demander l'accès à Martial</button></div></form>
+<form class="carte" id="f_co" novalidate><h2>Votre code</h2><p class="s" id="co_t"></p><p class="une_">Une seule fois : cet appareil sera ensuite reconnu.</p><label class="six">Code à 6 chiffres<input id="c6" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7"><span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></label><p class="e" role="alert"></p><button class="b">Entrer</button>
 <details class="rien"><summary>Je n'ai rien reçu</summary><ul><li>Regardez dans les <b>indésirables</b> : le mail s'appelle « Nos racines ».</li><li>Déjà connecté sur un autre appareil ? Ouvrez-y <b>Mon espace</b>, puis <b>Connecter un autre appareil</b>, et recopiez ici le code affiché.</li><li>Sinon, demandez à Martial un <b>lien d'accès direct</b> : il s'ouvre sans mail.</li></ul><div class="kk"><button type="button" class="k" id="rev">Renvoyer un code</button><button type="button" class="k" data-v="f_ma">Changer d'adresse</button></div></details></form>
 <form class="carte" id="f_in" novalidate><h2 id="in_t">Vous êtes invité</h2><p class="s" id="in_s"></p><div class="g"><label>Prénom<input name="prenom" autocomplete="given-name" maxlength="60"></label><label>Nom<input name="nom" autocomplete="family-name" maxlength="60"></label><label class="l">Votre adresse mail <small>pour recevoir votre code</small><input name="email" type="email" inputmode="email" autocomplete="email" maxlength="120"></label></div><p class="e" role="alert"></p><button class="b">Recevoir mon code</button></form>
 <div class="carte" id="f_pa"><h2 id="pa_t"></h2><p class="s" id="pa_s" style="margin:0"></p><button type="button" class="b" id="pa_b">Réessayer</button></div>
@@ -455,6 +478,9 @@ svg.a {
       return null;
     }
   };
+  /* animations : le choix fait dans l'arbre passe avant celui de l'ordinateur */
+  const CALME = garde('anim') ? garde('anim') == '0' : matchMedia('(prefers-reduced-motion:reduce)').matches;
+  document.documentElement.dataset.calme = CALME ? 1 : 0;
   /* coffre de l'appareil : la clé y est rangée sans pouvoir être relue ni copiée */
   const base_ = () =>
     new Promise((o, n) => {
@@ -476,6 +502,30 @@ svg.a {
       return undefined;
     }
   };
+  /* badge de l'appareil : gardé à plusieurs endroits, pour que l'appareil reste reconnu même si le navigateur en efface un */
+  const BCK = 'nr_badge',
+    PL_ = location.pathname.replace(/[^/]*$/, '');
+  const poserBadge = async b => {
+    garde(BCK, b || null);
+    try {
+      document.cookie = `${BCK}=${b || ''}; path=${PL_}; max-age=${b ? 34560000 : 0}; samesite=strict${location.protocol == 'https:' ? '; secure' : ''}`;
+    } catch (_) {}
+    await coffre('badge', b || null);
+    try {
+      const c = await caches.open('nr-appareil');
+      b ? await c.put(PL_ + '__badge', new Response(b)) : await c.delete(PL_ + '__badge');
+    } catch (_) {}
+  };
+  const lireBadge = async () => {
+    const ok = b => (/^[0-9a-f]{64}$/.test(b || '') ? b : '');
+    let b = ok(garde(BCK)) || ok(document.cookie.match(/(?:^|; )nr_badge=([0-9a-f]{64})/)?.[1]) || ok(await coffre('badge'));
+    if (!b)
+      try {
+        b = ok(await (await (await caches.open('nr-appareil')).match(PL_ + '__badge'))?.text());
+      } catch (_) {}
+    if (b && garde(BCK) != b) await poserBadge(b);
+    return b;
+  };
   const vider = async () => {
     try {
       const b = await base_();
@@ -483,12 +533,19 @@ svg.a {
         const r = b.transaction('c', 'readwrite').objectStore('c').clear();
         r.onsuccess = r.onerror = o;
       });
+      /* se déconnecter n'oublie pas l'appareil */
+      if (garde(BCK)) await coffre('badge', garde(BCK));
     } catch (_) {}
   };
+  const UA = navigator.userAgent,
+    appareil =
+      (/iPhone/.test(UA) ? 'iPhone' : /iPad/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1) ? 'iPad' : /Android/.test(UA) ? (/Mobile/.test(UA) ? 'Téléphone Android' : 'Tablette Android') : /Windows/.test(UA) ? 'Ordinateur Windows' : /Macintosh/.test(UA) ? 'Mac' : 'Ordinateur') +
+      ', ' +
+      (/Edg/.test(UA) ? 'Edge' : /Firefox|FxiOS/.test(UA) ? 'Firefox' : /SamsungBrowser/.test(UA) ? 'Samsung Internet' : /OPR/.test(UA) ? 'Opera' : /Chrome|CriOS/.test(UA) ? 'Chrome' : /Safari/.test(UA) ? 'Safari' : 'navigateur');
   const api = async (a, o = {}) => {
     let r;
     try {
-      r = await (await fetch(API, { method: 'POST', body: JSON.stringify({ a, jeton: garde('nr_jeton') || '', ...o }) })).json();
+      r = await (await fetch(API, { method: 'POST', body: JSON.stringify({ a, jeton: garde('nr_jeton') || '', badge: garde(BCK) || '', appareil, ...o }) })).json();
     } catch (_) {
       const e = Error('La connexion ne répond pas. Réessayez dans un instant.');
       e.c = 'reseau';
@@ -500,6 +557,7 @@ svg.a {
       if (r.c == 'dehors') await oublier(1);
       throw e;
     }
+    if (r.badge && r.badge != garde(BCK)) await poserBadge(r.badge);
     return r;
   };
   const oublier = async re => {
@@ -507,6 +565,7 @@ svg.a {
     garde('me', null);
     await vider();
     if (re) {
+      garde('nr_revient', '1');
       garde('nr_dit', 'Votre accès a expiré. Identifiez-vous de nouveau.');
       location.replace(base);
     }
@@ -549,7 +608,7 @@ svg.a {
   const gz = 'DecompressionStream' in window;
   let paquet = null;
   const charger = () =>
-    (paquet ??= lire((gz ? 'arbre.bin' : 'arbre-secours.bin') + '?v=4b27a52e', x => barre(0.1 + x * 0.75)).catch(e => {
+    (paquet ??= lire((gz ? 'arbre.bin' : 'arbre-secours.bin') + '?v=01d355cd', x => barre(0.1 + x * 0.75)).catch(e => {
       paquet = null;
       throw e;
     }));
@@ -592,11 +651,17 @@ svg.a {
       attente: etat.attente || 0,
       suite: PAGES.includes(suite) ? suite : '',
       accueil: neuf,
-      garder: o => coffre('etat', net({ ids: NR.ids, moi: NR.moi, corr: NR.corr, v: NR.v, lu: NR.lu, mode: NR.mode, attente: NR.attente, ...o })),
-      sortir: async () => {
+      garder: o => coffre('etat', net({ ids: NR.ids, moi: NR.moi, corr: NR.corr, v: NR.v, lu: NR.lu, mode: NR.mode, attente: NR.attente, ver: NR.ver, ...o })),
+      ver: etat.ver || 7,
+      sortir: async oublie => {
         try {
-          await api('sortir');
+          await api('sortir', oublie ? { oublier: 1 } : {});
         } catch (_) {}
+        if (oublie) {
+          await poserBadge('');
+          garde('nr_mail', null);
+        }
+        garde('nr_sorti', '1');
         await oublier();
         location.replace(base);
       },
@@ -613,7 +678,7 @@ svg.a {
       history.replaceState(null, '', /^[A-Za-z0-9-]+$/.test(suite) && !PAGES.includes(suite) ? '#' + suite : base);
     } catch (_) {}
     const n = new DOMParser().parseFromString(html, 'text/html');
-    if (!matchMedia('(prefers-reduced-motion:reduce)').matches) await new Promise(r => setTimeout(r, Math.max(0, (neuf ? 1500 : 500) - performance.now())));
+    if (!CALME) await new Promise(r => setTimeout(r, Math.max(0, (neuf ? 1500 : 500) - performance.now())));
     const poser = () => {
       const garder = [...document.head.querySelectorAll('link[rel=manifest],link[rel=apple-touch-icon],meta[name=theme-color],meta[name=referrer]')];
       document.head.replaceChildren(...garder, ...[...n.head.childNodes].map(x => document.importNode(x, true)));
@@ -628,7 +693,7 @@ svg.a {
     if (
       document.startViewTransition &&
       matchMedia('(hover:hover)').matches &&
-      !matchMedia('(prefers-reduced-motion:reduce)').matches &&
+      !CALME &&
       !document.hidden
     ) {
       const t = document.startViewTransition(poser);
@@ -638,7 +703,7 @@ svg.a {
     } else poser();
   }
   const P_ = m => m.personne && m.personne != '-',
-    net = r => ({ moi: r.moi, corr: r.corr, v: r.v, lu: r.lu, mode: r.mode, ids: r.ids, attente: r.attente || 0 }),
+    net = r => ({ moi: r.moi, corr: r.corr, v: r.v, lu: r.lu, mode: r.mode, ids: r.ids, ver: r.ver || 7, attente: r.attente || 0 }),
     PAGES = ['espace', 'activite'];
   const importer = async c => {
     const k = await crypto.subtle.importKey(
@@ -653,6 +718,7 @@ svg.a {
   };
   const entrer = async r => {
     garde('nr_jeton', r.jeton);
+    garde('nr_sorti', null);
     if (r.moi.email) garde('nr_mail', r.moi.email);
     navigator.storage?.persist?.().catch(() => {});
     garde('me', null);
@@ -660,7 +726,6 @@ svg.a {
     await coffre('etat', net(r));
     ouvrir(k, r, 1);
   };
-  const appareil = /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone ou iPad' : /Android/.test(navigator.userAgent) ? 'Android' : 'Ordinateur';
   const envoi = (id, f) =>
     ($('#' + id).onsubmit = async e => {
       e.preventDefault();
@@ -727,32 +792,52 @@ svg.a {
       ancien = true;
       r = { connu: false };
     }
+    /* appareil déjà reconnu : aucun code à attendre */
+    if (r.entre) return entrer(r);
     if (r.connu) {
       refaire = () => api('arrivee', { email: adresse });
       return attendre(r);
     }
+    prenomUtile(!(r.ver >= 8));
+    choixP('');
     $('.cle_').hidden = ancien;
     if (ancien) $('.cle_').style.display = 'none';
     $('#id_s').textContent = cle
       ? `Encore un instant : dites-nous qui vous êtes, l'arbre vous reconnaîtra.`
       : ancien
         ? "Dites-nous qui vous êtes, l'arbre vous reconnaîtra."
-        : `L'adresse ${adresse} n'est pas encore inscrite. Il vous faut la clé reçue de Martial.`;
+        : `L'adresse ${adresse} n'est pas encore inscrite. Il vous faut la clé reçue de Martial, votre nom et votre date de naissance.`;
     $('#dem').hidden = true;
     voir('f_id');
-    if (cle && matchMedia('(pointer:fine)').matches) $('#f_id [name=prenom]').focus();
+    if (cle && matchMedia('(pointer:fine)').matches) $('#f_id [name=nom]').focus();
   });
+  /* le prénom n'est demandé que pour écrire à Martial, ou pour départager des jumeaux */
+  const prenomUtile = o => ($('.pre_').hidden = !o),
+    choixP = L => ($('#ch_p').innerHTML = L ? '<b>Vous êtes plusieurs à porter ce nom et cette date. Qui êtes-vous ?</b>' + L.map(p => `<button type="button" class="b s_">${p.replace(/[<>&"]/g, '')}</button>`).join('') : '');
+  $('#ch_p').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    $('#f_id').prenom.value = b.textContent;
+    choixP('');
+    $('#f_id').requestSubmit();
+  };
   let dernier = null;
   envoi('f_id', async v => {
     $('#dem').hidden = true;
     if (!ancien && nue(v.cle).length != 12) throw Error("La clé compte 12 caractères. Elle se trouve dans le mail de Martial.");
-    if (!v.prenom || !v.nom) throw Error('Indiquez votre prénom et votre nom.');
+    if (!v.nom) throw Error('Indiquez votre nom de famille.');
+    if (ancien && !v.prenom) throw Error('Indiquez aussi votre prénom.');
     const q = (dernier = { cle: v.cle, prenom: v.prenom, nom: v.nom, naissance: jour(v.naissance), email: adresse });
     refaire = () => api('identite', q);
     try {
-      attendre(await refaire());
+      const r = await refaire();
+      if (r.choix) return choixP(r.choix);
+      attendre(r);
     } catch (e) {
-      if (e.c == 'inconnu' && !ancien) $('#dem').hidden = false;
+      if (e.c == 'inconnu' && !ancien) {
+        $('#dem').hidden = false;
+        prenomUtile(1);
+      }
       if (e.c == 'cle') {
         $('.cle_').classList.replace('ok', 'non');
         champCle.select();
@@ -761,9 +846,14 @@ svg.a {
     }
   });
   $('#dem').onclick = async e => {
+    const p = $('#f_id').prenom.value.trim();
+    if (!p) {
+      $('#f_id .e').textContent = 'Ajoutez votre prénom, pour que Martial vous reconnaisse.';
+      return $('#f_id').prenom.focus();
+    }
     e.target.disabled = true;
     try {
-      refaire = () => api('identite', { ...dernier, demande: 1 });
+      refaire = () => api('identite', { ...dernier, prenom: p, demande: 1 });
       attendre(await refaire());
     } catch (x) {
       $('#f_id .e').textContent = x.message;
@@ -782,7 +872,7 @@ svg.a {
   envoi('f_co', async v => {
     const c = v.code.replace(/\D/g, '');
     if (c.length != 6) throw Error('Le code compte 6 chiffres.');
-    const r = await api('code', { billet: enCours.billet, code: c, appareil });
+    const r = await api('code', { billet: enCours.billet, code: c });
     if (r.attente)
       return panne(`Merci ${r.prenom}`, "Votre demande est partie. Martial la recevra par mail, et vous serez prévenu à votre tour dès qu'il l'aura acceptée.", [
         "Revenir à l'accueil",
@@ -836,6 +926,7 @@ svg.a {
   $('#f_ma [name=email]').value = adresse;
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   (async () => {
+    await lireBadge();
     if (suite.startsWith('invitation-') && !garde('nr_jeton')) {
       const inv = suite.slice(11);
       suite = '';
@@ -858,7 +949,7 @@ svg.a {
         voir('f_in');
         charger().catch(() => {});
         envoi('f_in', async v => {
-          if (r.direct) return entrer(await api('invitation', { invitation: inv, accepter: 1, appareil }));
+          if (r.direct) return entrer(await api('invitation', { invitation: inv, accepter: 1 }));
           if (!v.prenom || !v.nom) throw Error('Indiquez votre prénom et votre nom.');
           refaire = () => api('invitation', { invitation: inv, accepter: 1, ...v });
           attendre(await refaire());
@@ -893,8 +984,27 @@ svg.a {
       }
     }
     garde('cle', null);
-    const dit = garde('nr_dit');
+    const dit = garde('nr_dit'),
+      revient = garde('nr_revient'),
+      b = await lireBadge();
     garde('nr_dit', null);
+    garde('nr_revient', null);
+    if (b && adresse) {
+      /* accès expiré ou mémoire effacée par le navigateur : l'appareil connu rentre tout seul */
+      if (revient || !garde('nr_sorti')) {
+        $('#att span').textContent = 'Appareil reconnu';
+        voir('');
+        barre(0.2);
+        try {
+          const r = await api('arrivee', { email: adresse });
+          if (r.entre) return await entrer(r);
+        } catch (_) {}
+        return voir('f_ma', dit || '');
+      }
+      $('#ma_t').textContent = 'Content de vous revoir';
+      $('#ma_s').textContent = 'Cet appareil est reconnu : vous entrez sans attendre de code.';
+      $('#f_ma .b').textContent = 'Entrer';
+    }
     voir('f_ma', dit || '');
   })();
 }
