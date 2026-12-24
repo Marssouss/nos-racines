@@ -1,0 +1,1 @@
+{"name": "Nos racines", "short_name": "Nos racines", "lang": "fr", "start_url": "./", "display": "standalone", "background_color": "#12313B", "theme_color": "#12313B", "icons": [{"src": "icone.png", "sizes": "512x512", "type": "image/png"}]}
