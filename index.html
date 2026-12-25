@@ -646,7 +646,7 @@ body {
   const gz = 'DecompressionStream' in window;
   let paquet = null;
   const charger = () =>
-    (paquet ??= lire((gz ? 'arbre.bin' : 'arbre-secours.bin') + '?v=5c89c7f7', x => barre(0.1 + x * 0.75)).catch(e => {
+    (paquet ??= lire((gz ? 'arbre.bin' : 'arbre-secours.bin') + '?v=e8a0a173', x => barre(0.1 + x * 0.75)).catch(e => {
       paquet = null;
       throw e;
     }));
@@ -674,7 +674,7 @@ body {
       window.OUVRIR = dec;
       barre(1);
     } catch (e) {
-      if (navigator.onLine && e.c != 'dehors') api('panne', { motif: ou, version: '5c89c7f7' }).catch(() => {});
+      if (navigator.onLine && e.c != 'dehors') api('panne', { motif: ou, version: 'e8a0a173' }).catch(() => {});
       return panne("L'arbre ne s'ouvre pas", e.c ? e.message : 'La connexion a été coupée. Réessayez dans un instant.', [
         'Réessayer',
         () => location.reload(),
@@ -694,7 +694,7 @@ body {
       accueil: neuf,
       garder: o => coffre('etat', net({ ids: NR.ids, moi: NR.moi, corr: NR.corr, v: NR.v, lu: NR.lu, mode: NR.mode, attente: NR.attente, ver: NR.ver, ...o })),
       ver: etat.ver || 7,
-      version: '5c89c7f7',
+      version: 'e8a0a173',
       sortir: async oublie => {
         try {
           await api('sortir', oublie ? { oublier: 1 } : {});
@@ -744,7 +744,7 @@ body {
       await t.updateCallbackDone;
     } else poser();
     /* la page n'a pas démarré : Martial est prévenu */
-    setTimeout(() => NR.nouveau || api('panne', { motif: 'demarrage', version: '5c89c7f7' }).catch(() => {}), 12000);
+    setTimeout(() => NR.nouveau || api('panne', { motif: 'demarrage', version: 'e8a0a173' }).catch(() => {}), 12000);
   }
   const P_ = m => m.personne && m.personne != '-',
     net = r => ({ moi: r.moi, corr: r.corr, v: r.v, lu: r.lu, mode: r.mode, ids: r.ids, ver: r.ver || 7, attente: r.attente || 0 }),
