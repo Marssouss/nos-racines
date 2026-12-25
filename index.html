@@ -646,7 +646,7 @@ body {
   const gz = 'DecompressionStream' in window;
   let paquet = null;
   const charger = () =>
-    (paquet ??= lire((gz ? 'arbre.bin' : 'arbre-secours.bin') + '?v=fc7a332b', x => barre(0.1 + x * 0.75)).catch(e => {
+    (paquet ??= lire((gz ? 'arbre.bin' : 'arbre-secours.bin') + '?v=f9db13fe', x => barre(0.1 + x * 0.75)).catch(e => {
       paquet = null;
       throw e;
     }));
