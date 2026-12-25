@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: https://script.google.com https://script.googleusercontent.com https://geo.api.gouv.fr; worker-src 'self'; frame-src blob:; object-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#12313B">
+<html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src blob: data:; connect-src 'self' blob: https://script.google.com https://script.googleusercontent.com https://geo.api.gouv.fr; worker-src 'self'; frame-src blob:; object-src blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#12313B">
 <title>Nos racines</title><meta name="description" content="L'arbre de la famille">
 <meta property="og:type" content="website"><meta property="og:title" content="Nos racines"><meta property="og:description" content="L'arbre de la famille. Touchez pour l'ouvrir."><meta property="og:image" content="https://marssouss.github.io/nos-racines/apercu.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone.png"><link rel="manifest" href="manifest.json">
@@ -646,7 +646,7 @@ body {
   const gz = 'DecompressionStream' in window;
   let paquet = null;
   const charger = () =>
-    (paquet ??= lire((gz ? 'arbre.bin' : 'arbre-secours.bin') + '?v=f9db13fe', x => barre(0.1 + x * 0.75)).catch(e => {
+    (paquet ??= lire((gz ? 'arbre.bin' : 'arbre-secours.bin') + '?v=f1b8eea1', x => barre(0.1 + x * 0.75)).catch(e => {
       paquet = null;
       throw e;
     }));
@@ -654,11 +654,13 @@ body {
     voir('');
     barre(0.1);
     let html,
+      ou = 'ouverture',
       k = cle;
     try {
       const b = await charger(),
         dec = async b => crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(b, 0, 12) }, k, new Uint8Array(b, 12));
       let d;
+      ou = 'dechiffrer';
       try {
         d = await dec(b);
       } catch (_) {
@@ -672,6 +674,7 @@ body {
       window.OUVRIR = dec;
       barre(1);
     } catch (e) {
+      if (navigator.onLine && e.c != 'dehors') api('panne', { motif: ou, version: 'f1b8eea1' }).catch(() => {});
       return panne("L'arbre ne s'ouvre pas", e.c ? e.message : 'La connexion a été coupée. Réessayez dans un instant.', [
         'Réessayer',
         () => location.reload(),
@@ -691,6 +694,7 @@ body {
       accueil: neuf,
       garder: o => coffre('etat', net({ ids: NR.ids, moi: NR.moi, corr: NR.corr, v: NR.v, lu: NR.lu, mode: NR.mode, attente: NR.attente, ver: NR.ver, ...o })),
       ver: etat.ver || 7,
+      version: 'f1b8eea1',
       sortir: async oublie => {
         try {
           await api('sortir', oublie ? { oublier: 1 } : {});
@@ -739,10 +743,12 @@ body {
       t.finished.catch(() => {});
       await t.updateCallbackDone;
     } else poser();
+    /* la page n'a pas démarré : Martial est prévenu */
+    setTimeout(() => NR.nouveau || api('panne', { motif: 'demarrage', version: 'f1b8eea1' }).catch(() => {}), 12000);
   }
   const P_ = m => m.personne && m.personne != '-',
     net = r => ({ moi: r.moi, corr: r.corr, v: r.v, lu: r.lu, mode: r.mode, ids: r.ids, ver: r.ver || 7, attente: r.attente || 0 }),
-    PAGES = ['espace', 'activite'];
+    PAGES = ['espace', 'activite', 'sante'];
   const importer = async c => {
     const k = await crypto.subtle.importKey(
       'raw',
