@@ -907,7 +907,7 @@ ${O.valeur || O.aujourdhui ? `<div class="kal_ft">${O.aujourdhui ? '<button type
       (/iPhone/.test(UA) ? 'iPhone' : /iPad/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1) ? 'iPad' : /Android/.test(UA) ? (/Mobile/.test(UA) ? 'Téléphone Android' : 'Tablette Android') : /Windows/.test(UA) ? 'Ordinateur Windows' : /Macintosh/.test(UA) ? 'Mac' : 'Ordinateur') +
       ', ' +
       (/Edg/.test(UA) ? 'Edge' : /Firefox|FxiOS/.test(UA) ? 'Firefox' : /SamsungBrowser/.test(UA) ? 'Samsung Internet' : /OPR/.test(UA) ? 'Opera' : /Chrome|CriOS/.test(UA) ? 'Chrome' : /Safari/.test(UA) ? 'Safari' : 'navigateur');
-  const api = async (a, o = {}) => {
+  const appel = async (a, o = {}) => {
     let r;
     try {
       r = await (await fetch(API, { method: 'POST', body: JSON.stringify({ a, jeton: garde('nr_jeton') || '', badge: garde(BCK) || '', appareil, ...o }) })).json();
@@ -924,6 +924,71 @@ ${O.valeur || O.aujourdhui ? `<div class="kal_ft">${O.aujourdhui ? '<button type
     }
     if (r.badge && r.badge != garde(BCK)) await poserBadge(r.badge);
     return r;
+  };
+  /* ---------- la liste des modifications : l'appareil la garde, Google n'envoie que la suite.
+     connu : ce que l'appareil a déjà (corr, la liste ; n, le nombre de lignes de la feuille ; v, son empreinte) */
+  let connu = { corr: [], v: '', n: 0 },
+    parti = 0, // rang de la dernière demande envoyée
+    lu_ = 0, // rang de la dernière réponse appliquée
+    file_ = Promise.resolve();
+  const PLUS = () => ({ v: connu.v, ...(connu.n == null ? {} : { n: connu.n }), ...(gz ? {} : { sec: 1 }) });
+  const degonfler = async z => new Response(new Blob([Uint8Array.from(atob(z), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+  const recoller = async (r, rang, j) => {
+    const dire = (a, o) => appel(a, j ? { jeton: j, ...o } : o);
+    /* page ou script d'avant : la liste arrive entière */
+    if (r.corr) {
+      connu = { corr: r.corr, v: r.v, n: r.n };
+      lu_ = Math.max(lu_, rang);
+      return r;
+    }
+    if (r.v == null) return r;
+    if (!r.plus) {
+      if (r.v === connu.v) connu.n = r.n ?? connu.n;
+      return r;
+    }
+    /* une réponse plus ancienne que ce qu'on sait déjà : on redemande où en est la feuille */
+    if (rang < lu_) {
+      const { publie, ids } = r;
+      r = { ...r, plus: undefined, actifs: undefined, ...(await dire('suivre', PLUS())), publie, ids };
+      if (!r.plus) return r;
+    }
+    let L = r.zero || r.paquet ? [] : connu.corr;
+    try {
+      if (r.paquet) L = (await degonfler((await dire('paquet')).z)).L;
+      const M = new Map(L.map(c => [c.id, c]));
+      r.plus.forEach(c => M.set(c.id, c));
+      if (r.actifs != null) {
+        const I = r.actifs.match(/.{12}/g) || [],
+          Q = I.filter(i => !M.has(i));
+        for (let k = 0; k < Q.length; k += 400) (await dire('manquantes', { ids: Q.slice(k, k + 400) })).lignes.forEach(c => M.set(c.id, c));
+        L = I.map(i => M.get(i)).filter(Boolean);
+      } else L = [...M.values()];
+      if (L.length != r.a) throw 0;
+    } catch (_) {
+      /* le compte n'y est pas : on relit tout, une bonne fois */
+      const t = await dire('suivre', { n: 0, v: '', sec: 1 });
+      L = t.plus;
+      r = { ...r, v: t.v, n: t.n };
+    }
+    connu = { corr: L, v: r.v, n: r.n };
+    lu_ = Math.max(lu_, rang);
+    r.corr = L;
+    return r;
+  };
+  const api = async (a, o = {}) => {
+    const rang = ++parti,
+      r = await appel(a, { ...PLUS(), ...o }),
+      t = file_.then(() => recoller(r, rang, r.jeton));
+    file_ = t.catch(() => {});
+    return t;
+  };
+  /* ce qui est gardé sur l'appareil : l'état d'un côté, la liste de l'autre, réécrite seulement si elle a changé */
+  let garde_ = '';
+  const garderEtat = async r => {
+    await coffre('etat', net(r));
+    if (garde_ === connu.v + connu.n) return;
+    garde_ = connu.v + connu.n;
+    await coffre('liste', connu);
   };
   const oublier = async re => {
     garde('nr_jeton', null);
@@ -973,7 +1038,7 @@ ${O.valeur || O.aujourdhui ? `<div class="kal_ft">${O.aujourdhui ? '<button type
   const gz = 'DecompressionStream' in window;
   let paquet = null;
   const charger = () =>
-    (paquet ??= lire((gz ? 'arbre.bin' : 'arbre-secours.bin') + '?v=9e2b4c29', x => barre(0.1 + x * 0.75)).catch(e => {
+    (paquet ??= lire((gz ? 'arbre.bin' : 'arbre-secours.bin') + '?v=15e33874', x => barre(0.1 + x * 0.75)).catch(e => {
       paquet = null;
       throw e;
     }));
@@ -993,15 +1058,15 @@ ${O.valeur || O.aujourdhui ? `<div class="kal_ft">${O.aujourdhui ? '<button type
       } catch (_) {
         const r = await api('ouvrir', { cle: 1 });
         k = await importer(r.cle);
-        etat = r;
-        await coffre('etat', net(r));
+        etat = r.corr ? r : { ...r, corr: connu.corr };
+        await garderEtat(r);
         d = await dec(b);
       }
       html = gz ? await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'))).text() : new TextDecoder().decode(d);
       window.OUVRIR = dec;
       barre(1);
     } catch (e) {
-      if (navigator.onLine && e.c != 'dehors') api('panne', { motif: ou, version: '9e2b4c29' }).catch(() => {});
+      if (navigator.onLine && e.c != 'dehors') api('panne', { motif: ou, version: '15e33874' }).catch(() => {});
       return panne("L'arbre ne s'ouvre pas", e.c ? e.message : 'La connexion a été coupée. Réessayez dans un instant.', [
         'Réessayer',
         () => location.reload(),
@@ -1019,9 +1084,9 @@ ${O.valeur || O.aujourdhui ? `<div class="kal_ft">${O.aujourdhui ? '<button type
       attente: etat.attente || 0,
       suite: PAGES.includes(suite) ? suite : '',
       accueil: neuf,
-      garder: o => coffre('etat', net({ ids: NR.ids, moi: NR.moi, corr: NR.corr, v: NR.v, lu: NR.lu, mode: NR.mode, attente: NR.attente, ver: NR.ver, ...o })),
+      garder: o => garderEtat({ ids: NR.ids, moi: NR.moi, lu: NR.lu, mode: NR.mode, attente: NR.attente, ver: NR.ver, ...o }),
       ver: etat.ver || 7,
-      version: '9e2b4c29',
+      version: '15e33874',
       sortir: async oublie => {
         try {
           await api('sortir', oublie ? { oublier: 1 } : {});
@@ -1037,7 +1102,7 @@ ${O.valeur || O.aujourdhui ? `<div class="kal_ft">${O.aujourdhui ? '<button type
     });
     /* vérifie en arrière-plan que l'accès est toujours valable et récupère ce qui a changé */
     if (!neuf)
-      api('ouvrir', { v: NR.v })
+      api('ouvrir')
         .then(r => {
           NR.nouveau ? NR.nouveau(r) : (NR.recu = r);
         })
@@ -1071,10 +1136,10 @@ ${O.valeur || O.aujourdhui ? `<div class="kal_ft">${O.aujourdhui ? '<button type
       await t.updateCallbackDone;
     } else poser();
     /* la page n'a pas démarré : Martial est prévenu */
-    setTimeout(() => NR.nouveau || api('panne', { motif: 'demarrage', version: '9e2b4c29' }).catch(() => {}), 12000);
+    setTimeout(() => NR.nouveau || api('panne', { motif: 'demarrage', version: '15e33874' }).catch(() => {}), 12000);
   }
   const P_ = m => m.personne && m.personne != '-',
-    net = r => ({ moi: r.moi, corr: r.corr, v: r.v, lu: r.lu, mode: r.mode, ids: r.ids, ver: r.ver || 7, attente: r.attente || 0 }),
+    net = r => ({ moi: r.moi, lu: r.lu, mode: r.mode, ids: r.ids, ver: r.ver || 7, attente: r.attente || 0 }),
     PAGES = ['espace', 'activite', 'sante'];
   const importer = async c => {
     const k = await crypto.subtle.importKey(
@@ -1094,8 +1159,8 @@ ${O.valeur || O.aujourdhui ? `<div class="kal_ft">${O.aujourdhui ? '<button type
     navigator.storage?.persist?.().catch(() => {});
     garde('me', null);
     const k = await importer(r.cle);
-    await coffre('etat', net(r));
-    ouvrir(k, r, 1);
+    await garderEtat(r);
+    ouvrir(k, { ...r, corr: connu.corr }, 1);
   };
   const envoi = (id, f) =>
     ($('#' + id).onsubmit = async e => {
@@ -1295,6 +1360,8 @@ ${O.valeur || O.aujourdhui ? `<div class="kal_ft">${O.aujourdhui ? '<button type
   }
   $('#f_ma [name=email]').value = adresse;
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  /* déjà entré sur cet appareil : l'arbre se charge pendant qu'on relit le reste */
+  if (garde('nr_jeton') && !suite.startsWith('invitation-')) charger().catch(() => {});
   (async () => {
     await lireBadge();
     if (suite.startsWith('invitation-') && !garde('nr_jeton')) {
@@ -1341,13 +1408,18 @@ ${O.valeur || O.aujourdhui ? `<div class="kal_ft">${O.aujourdhui ? '<button type
     if (garde('nr_jeton')) {
       voir('');
       const k = await coffre('cle'),
-        e = await coffre('etat');
-      if (k && e) return ouvrir(k, e);
+        e = await coffre('etat'),
+        l = (await coffre('liste')) || (e?.corr ? { corr: e.corr, v: e.v } : null);
+      if (k && e && l) {
+        connu = l;
+        garde_ = e.corr ? '' : l.v + l.n;
+        return ouvrir(k, { ...e, corr: l.corr, v: l.v });
+      }
       try {
         const r = await api('ouvrir', { cle: 1 });
         const k = await importer(r.cle);
-        await coffre('etat', net(r));
-        return ouvrir(k, r);
+        await garderEtat(r);
+        return ouvrir(k, { ...r, corr: connu.corr });
       } catch (x) {
         if (x.c == 'dehors') return;
         return panne("L'arbre ne s'ouvre pas", x.message, ['Réessayer', () => location.reload()]);
